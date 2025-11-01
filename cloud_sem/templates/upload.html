@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Image Uploader</title>
+  </head>
+  <body>
+    <h1>Upload Image</h1>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul>
+        {% for m in messages %}
+          <li>{{ m }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      <input type="file" name="image" accept="image/*">
+      <button type="submit">Upload</button>
+    </form>
+
+    <h2>Tracked Images</h2>
+    <table border="1" cellpadding="4">
+      <tr><th>Preview</th><th>Filename</th><th>GCS Path</th><th>URL</th><th>Uploaded At (UTC)</th></tr>
+      {% for img in images %}
+        <tr>
+          <td>{% if img.view_url %}<img src="{{ img.view_url }}" alt="{{ img.filename }}" width="120">{% else %}-{% endif %}</td>
+          <td>{{ img.filename }}</td>
+          <td>{{ img.gcs_path }}</td>
+          <td>{% if img.view_url %}<a href="{{ img.view_url }}" target="_blank">{{ img.view_url }}</a>{% else %}-{% endif %}</td>
+          <td>{{ img.uploaded_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No images yet</td></tr>
+      {% endfor %}
+    </table>
+  </body>
+</html>
